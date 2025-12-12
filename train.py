@@ -56,10 +56,10 @@ def train():
     # 5. Huấn luyện (Cấu hình chống Overfitting)
     print("🔄 Đang huấn luyện Random Forest...")
     rf = RandomForestClassifier(
-        n_estimators=100,
-        max_depth=5,            
-        min_samples_split=2,
-        min_samples_leaf=5,    
+        n_estimators=200,
+        max_depth=10,            
+        min_samples_split=9,
+        min_samples_leaf=4,    
         class_weight='balanced_subsample',
         max_features='sqrt',
         random_state=42,

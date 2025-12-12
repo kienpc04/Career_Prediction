@@ -47,20 +47,30 @@ class CareerPredictor:
 
         # --- BƯỚC 3: HẬU XỬ LÝ (LỌC KẾT QUẢ) ---
         # Lấy chỉ số (index) của top_k nghề cao nhất
+        top_k = 5
         top_indices = np.argsort(probabilities)[::-1][:top_k]
+        top_probs = probabilities[top_indices]
+
+# === BƯỚC MỚI: CHUẨN HÓA LẠI ĐIỂM SỐ ===
+# Tính tổng xác suất của Top 5
+        sum_probs = np.sum(top_probs)
         
         results = []
-        for idx in top_indices:
-            confidence = probabilities[idx] * 100
+        for i, idx in enumerate(top_indices):
+            raw_confidence = top_probs[i]
             
-            # Chỉ lấy kết quả nếu độ tin cậy > ngưỡng
-            if confidence >= threshold:
-                # Dịch số thành tên nghề (Dùng Encoder)
-                career_name = self.encoder.inverse_transform([idx])[0]
-                results.append({
-                    "career": career_name,
-                    "confidence": round(confidence, 2)
-                })
+            # Công thức: Lấy điểm thô / Tổng điểm Top 5
+            # Ví dụ: Top 5 cộng lại được 0.4. Ngành A được 0.2 -> Hiển thị 50%
+            normalized_confidence = (raw_confidence / sum_probs) * 100
+            
+            career_name = self.encoder.inverse_transform([idx])[0]
+            
+            results.append({
+                "career": career_name,
+                "raw_score": round(raw_confidence * 100, 2), # Điểm thật (để bạn debug)
+                "display_score": round(normalized_confidence, 1) # Điểm hiển thị (để user vui)
+            })      
+     
         
         return results
 
@@ -90,4 +100,4 @@ if __name__ == "__main__":
         print("⚠️ Không tìm thấy ngành phù hợp (Độ tin cậy quá thấp).")
     else:
         for i, item in enumerate(suggestions):
-            print(f"{i+1}. {item['career']} (Độ phù hợp: {item['confidence']}%)")
+            print(f"{i+1}. {item['career']} (Độ phù hợp: {item['display_score']}%)")

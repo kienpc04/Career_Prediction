@@ -1,0 +1,14 @@
+# Bỏ qua thư mục môi trường ảo
+venv/
+env/
+.env
+
+# Bỏ qua file cache của Python
+__pycache__/
+*.pyc
+
+# Bỏ qua file hệ thống
+.DS_Store
+
+# Tùy chọn: Nếu file data quá nặng (>100MB), hãy bỏ qua nó
+# data/
